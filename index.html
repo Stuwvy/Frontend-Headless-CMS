@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Headless JavaScript CMS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main">
+        <div class="navbar">
+            <div class="icon">
+                <h2 class="logo">Headless CMS Demo</h2>
+            </div>
+
+            <div class="menu">
+                <ul>
+                    <li><a href="#">HOME</a></li>
+                    <li><a href="#">ABOUT</a></li>
+                    <li><a href="#">SERVICE</a></li>
+                    <li><a href="#">CONTACT</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card-container"></div>
+    </div>
+
+    <script>
+        fetch("http://localhost:1337/api/card-displays?populate=*")
+            .then(res => res.json())
+            .then(data => {
+                const container = document.querySelector(".card-container");
+                container.innerHTML = "";
+
+                data.data.forEach(item => {
+                    const title = item.Name;
+                    const description = item.Description;
+                    const buttonText = item.button_text || "More";
+                    const image = item.CardImage && item.CardImage.url
+                        ? "http://localhost:1337" + item.CardImage.url
+                        : "photo2.avif";
+
+                    container.innerHTML += `
+                        <div class="card">
+                            <img src="${image}" alt="${title}">
+                            <div class="card-content">
+                                <h3>${title}</h3>
+                                <p>${description}</p>
+                                <a href="#" class="btn">${buttonText}</a>
+                            </div>
+                        </div>
+                    `;
+                });
+            })
+            .catch(err => console.log("Error:", err));
+    </script>
+</body>
+</html>
